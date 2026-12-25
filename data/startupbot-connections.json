@@ -1,0 +1,728 @@
+{
+  "desktopSelector": {
+    "revision": "e691d48a26aadd0390383cd12fa14be89bec253d",
+    "surface": "Settings > AI > Providers (simple; More providers expanded)",
+    "scope": "Synthetic fresh unmanaged Desktop setup, no installed or personally connected accounts. Configured, hidden, custom and enterprise rows can differ; not personal entitlements.",
+    "sourceFiles": [
+      "server/config.ts:instanceConfigs",
+      "server/instance-fleets.ts:DEFAULT_FLEET",
+      "server/drivers/builtIn.ts:BUILT_IN_DRIVERS",
+      "server/default-model-selection.ts:withInstanceConfig",
+      "src/components/settings/pages/AiPage.tsx:AiPage",
+      "src/components/EnginesSettings.tsx:SimpleEngines+groupedAccounts",
+      "src/components/ProviderSettingsRow.tsx:ProviderSettingsRow"
+    ],
+    "snapshotHash": "36e5f059727f2a90861ae1ec096095745b909e896e4735cc0c12169be2577335",
+    "rows": [
+      {
+        "instanceId": "claude",
+        "label": "Claude",
+        "route": "cli-claude",
+        "kind": "account-or-own-key"
+      },
+      {
+        "instanceId": "codex",
+        "label": "Codex",
+        "route": "cli-codex",
+        "kind": "plan-or-connected-account",
+        "groupedAliases": [
+          "ChatGPT plan"
+        ]
+      },
+      {
+        "instanceId": "google-ai-studio",
+        "label": "Google AI Studio",
+        "route": "google",
+        "kind": "api"
+      },
+      {
+        "instanceId": "grokBuild",
+        "label": "Grok Build",
+        "route": "cli-grok-build",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "grok",
+        "label": "Grok (SuperGrok)",
+        "route": "cli-grok-agent",
+        "kind": "subscription"
+      },
+      {
+        "instanceId": "kimi",
+        "label": "Kimi",
+        "route": "cli-kimi",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "droid",
+        "label": "Droid",
+        "route": "cli-factory-droid",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "githubCopilot",
+        "label": "GitHub Copilot",
+        "route": "cli-github-copilot",
+        "kind": "subscription"
+      },
+      {
+        "instanceId": "commandCode",
+        "label": "Command Code",
+        "route": "cli-command-code",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "kiro",
+        "label": "Kiro",
+        "route": "cli-kiro",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "devin",
+        "label": "Devin",
+        "route": "cli-devin",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "antigravity",
+        "label": "Google Gemini (Antigravity)",
+        "route": "cli-antigravity",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "opencodeGo",
+        "label": "OpenCode",
+        "route": "cli-opencode",
+        "kind": "subscription"
+      },
+      {
+        "instanceId": "openaiCompat",
+        "label": "Other (OpenAI-compatible)",
+        "route": "custom-openai-compatible",
+        "kind": "custom"
+      },
+      {
+        "instanceId": "mistral",
+        "label": "Mistral (API)",
+        "route": "mistral",
+        "kind": "api"
+      },
+      {
+        "instanceId": "minimax",
+        "label": "MiniMax (API)",
+        "route": "minimax",
+        "kind": "api"
+      },
+      {
+        "instanceId": "minimaxCode",
+        "label": "MiniMax Code",
+        "route": "cli-minimax",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "qoderCli",
+        "label": "Qoder",
+        "route": "cli-qoder",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "mistralVibe",
+        "label": "Mistral (Vibe)",
+        "route": "cli-mistral-vibe",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "cerebras",
+        "label": "Cerebras (API)",
+        "route": "cerebras",
+        "kind": "api"
+      },
+      {
+        "instanceId": "groq",
+        "label": "Groq (API)",
+        "route": "groq",
+        "kind": "api"
+      },
+      {
+        "instanceId": "greenference",
+        "label": "Greenference (API)",
+        "route": "greenference",
+        "kind": "api"
+      },
+      {
+        "instanceId": "modelgo",
+        "label": "ModelGo (API)",
+        "route": "modelgo",
+        "kind": "api"
+      },
+      {
+        "instanceId": "meta",
+        "label": "Meta Muse (API)",
+        "route": "meta",
+        "kind": "api"
+      },
+      {
+        "instanceId": "deepseek",
+        "label": "DeepSeek Harness",
+        "route": "cli-deepseek",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "museCode",
+        "label": "Muse Code",
+        "route": "cli-muse-code",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "openai",
+        "label": "OpenAI",
+        "route": "openai",
+        "kind": "api"
+      },
+      {
+        "instanceId": "claudeApi",
+        "label": "Claude (API key)",
+        "route": "anthropic",
+        "kind": "api"
+      },
+      {
+        "instanceId": "xaiApi",
+        "label": "xAI",
+        "route": "xai",
+        "kind": "api"
+      },
+      {
+        "instanceId": "openrouter",
+        "label": "OpenRouter",
+        "route": "openrouter",
+        "kind": "aggregator"
+      },
+      {
+        "instanceId": "qwen",
+        "label": "Qwen",
+        "route": "cli-qwen",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "hermes",
+        "label": "Hermes",
+        "route": "cli-hermes",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "cline",
+        "label": "Cline",
+        "route": "cli-cline",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "pi",
+        "label": "pi",
+        "route": "cli-pi",
+        "kind": "cli"
+      },
+      {
+        "instanceId": "omp",
+        "label": "OMP",
+        "route": "cli-omp",
+        "kind": "cli"
+      }
+    ],
+    "optionalRoutes": [
+      {
+        "route": "deepseek",
+        "label": "DeepSeek",
+        "kind": "api",
+        "surfaces": [
+          "web",
+          "desktop-preset"
+        ]
+      },
+      {
+        "route": "alibaba",
+        "label": "Alibaba Cloud Model Studio · Singapore",
+        "kind": "api",
+        "surfaces": [
+          "web"
+        ]
+      },
+      {
+        "route": "moonshotai",
+        "label": "Moonshot AI / Kimi",
+        "kind": "api",
+        "surfaces": [
+          "web",
+          "desktop-preset"
+        ]
+      },
+      {
+        "route": "zai",
+        "label": "Z.ai / GLM",
+        "kind": "api",
+        "surfaces": [
+          "web",
+          "desktop-preset"
+        ]
+      },
+      {
+        "route": "fireworks-ai",
+        "label": "Fireworks AI",
+        "kind": "api",
+        "surfaces": [
+          "desktop-preset"
+        ]
+      },
+      {
+        "route": "cline-pass",
+        "label": "Cline (ClinePass)",
+        "kind": "subscription",
+        "surfaces": [
+          "desktop-preset"
+        ]
+      },
+      {
+        "route": "cline-credits",
+        "label": "Cline (credits)",
+        "kind": "api",
+        "surfaces": [
+          "desktop-preset"
+        ]
+      },
+      {
+        "route": "togetherai",
+        "label": "Together AI",
+        "kind": "api",
+        "surfaces": [
+          "desktop-preset"
+        ]
+      },
+      {
+        "route": "opencode",
+        "label": "OpenCode Zen",
+        "kind": "aggregator",
+        "surfaces": [
+          "desktop-preset"
+        ]
+      },
+      {
+        "route": "wallaby",
+        "label": "Wallaby",
+        "kind": "aggregator",
+        "surfaces": [
+          "desktop-preset"
+        ]
+      },
+      {
+        "route": "cli-grok",
+        "label": "Grok CLI",
+        "kind": "cli",
+        "surfaces": [
+          "desktop-driver"
+        ]
+      },
+      {
+        "route": "cli-gemini-agent",
+        "label": "Google Antigravity / Gemini",
+        "kind": "cli",
+        "surfaces": [
+          "desktop-driver"
+        ]
+      },
+      {
+        "route": "custom-acp",
+        "label": "Custom ACP",
+        "kind": "custom",
+        "surfaces": [
+          "desktop-driver"
+        ]
+      },
+      {
+        "route": "local-ollama",
+        "label": "Ollama",
+        "kind": "local",
+        "surfaces": [
+          "desktop-local"
+        ]
+      },
+      {
+        "route": "local-lmstudio",
+        "label": "LM Studio",
+        "kind": "local",
+        "surfaces": [
+          "desktop-local"
+        ]
+      }
+    ]
+  },
+  "sourceRevision": "e691d48a26aadd0390383cd12fa14be89bec253d",
+  "counts": {
+    "webApiRoutes": 12,
+    "desktopPresets": 16,
+    "drivers": 33
+  },
+  "items": {
+    "anthropic": {
+      "label": "Anthropic",
+      "kind": "api",
+      "surfaces": [
+        "web"
+      ]
+    },
+    "openai": {
+      "label": "OpenAI",
+      "kind": "api",
+      "surfaces": [
+        "web",
+        "desktop-preset"
+      ]
+    },
+    "google": {
+      "label": "Google AI Studio",
+      "kind": "api",
+      "surfaces": [
+        "web"
+      ]
+    },
+    "xai": {
+      "label": "xAI / Grok",
+      "kind": "api",
+      "surfaces": [
+        "web",
+        "desktop-preset"
+      ]
+    },
+    "deepseek": {
+      "label": "DeepSeek",
+      "kind": "api",
+      "surfaces": [
+        "web",
+        "desktop-preset"
+      ]
+    },
+    "mistral": {
+      "label": "Mistral",
+      "kind": "api",
+      "surfaces": [
+        "web",
+        "desktop-preset",
+        "desktop-driver"
+      ]
+    },
+    "alibaba": {
+      "label": "Alibaba Cloud Model Studio · Singapore",
+      "kind": "api",
+      "surfaces": [
+        "web"
+      ]
+    },
+    "moonshotai": {
+      "label": "Moonshot AI / Kimi",
+      "kind": "api",
+      "surfaces": [
+        "web",
+        "desktop-preset"
+      ]
+    },
+    "minimax": {
+      "label": "MiniMax",
+      "kind": "api",
+      "surfaces": [
+        "web",
+        "desktop-preset",
+        "desktop-driver"
+      ]
+    },
+    "groq": {
+      "label": "Groq",
+      "kind": "api",
+      "surfaces": [
+        "web",
+        "desktop-preset",
+        "desktop-driver"
+      ]
+    },
+    "openrouter": {
+      "label": "OpenRouter",
+      "kind": "aggregator",
+      "surfaces": [
+        "web",
+        "desktop-preset"
+      ]
+    },
+    "zai": {
+      "label": "Z.ai / GLM",
+      "kind": "api",
+      "surfaces": [
+        "web",
+        "desktop-preset"
+      ]
+    },
+    "fireworks-ai": {
+      "label": "Fireworks AI",
+      "kind": "api",
+      "surfaces": [
+        "desktop-preset"
+      ]
+    },
+    "cline-pass": {
+      "label": "Cline (ClinePass)",
+      "kind": "subscription",
+      "surfaces": [
+        "desktop-preset"
+      ]
+    },
+    "cline-credits": {
+      "label": "Cline (credits)",
+      "kind": "api",
+      "surfaces": [
+        "desktop-preset"
+      ]
+    },
+    "togetherai": {
+      "label": "Together AI",
+      "kind": "api",
+      "surfaces": [
+        "desktop-preset"
+      ]
+    },
+    "cerebras": {
+      "label": "Cerebras",
+      "kind": "api",
+      "surfaces": [
+        "desktop-preset",
+        "desktop-driver"
+      ]
+    },
+    "opencode": {
+      "label": "OpenCode Zen",
+      "kind": "aggregator",
+      "surfaces": [
+        "desktop-preset"
+      ]
+    },
+    "wallaby": {
+      "label": "Wallaby",
+      "kind": "aggregator",
+      "surfaces": [
+        "desktop-preset"
+      ]
+    },
+    "cli-grok": {
+      "label": "Grok CLI",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-grok-build": {
+      "label": "Grok Build",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-grok-agent": {
+      "label": "Grok Agent",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-gemini-agent": {
+      "label": "Google Antigravity / Gemini",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-kimi": {
+      "label": "Kimi Agent",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-factory-droid": {
+      "label": "Factory Droid",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-opencode": {
+      "label": "OpenCode Go",
+      "kind": "subscription",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-qwen": {
+      "label": "Qwen Agent",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-hermes": {
+      "label": "Hermes Agent",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-cline": {
+      "label": "Cline Agent",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-github-copilot": {
+      "label": "GitHub Copilot",
+      "kind": "subscription",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-command-code": {
+      "label": "Command Code",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-minimax": {
+      "label": "MiniMax Code",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-qoder": {
+      "label": "Qoder",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-kiro": {
+      "label": "Kiro",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-devin": {
+      "label": "Devin",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-omp": {
+      "label": "OMP",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-mistral-vibe": {
+      "label": "Mistral Vibe",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "custom-acp": {
+      "label": "Custom ACP",
+      "kind": "custom",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-pi": {
+      "label": "Pi",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "custom-openai-compatible": {
+      "label": "OpenAI-compatible endpoint",
+      "kind": "custom",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-claude": {
+      "label": "Claude Code",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-codex": {
+      "label": "OpenAI Codex",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-antigravity": {
+      "label": "Google Antigravity",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "greenference": {
+      "label": "Greenference",
+      "kind": "api",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "modelgo": {
+      "label": "ModelGo",
+      "kind": "api",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "meta": {
+      "label": "Meta",
+      "kind": "api",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-muse-code": {
+      "label": "Muse Code",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "cli-deepseek": {
+      "label": "DeepSeek Agent",
+      "kind": "cli",
+      "surfaces": [
+        "desktop-driver"
+      ]
+    },
+    "local-ollama": {
+      "label": "Ollama",
+      "kind": "local",
+      "surfaces": [
+        "desktop-local"
+      ]
+    },
+    "local-lmstudio": {
+      "label": "LM Studio",
+      "kind": "local",
+      "surfaces": [
+        "desktop-local"
+      ]
+    }
+  }
+}

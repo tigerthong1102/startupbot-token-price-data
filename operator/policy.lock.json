@@ -1,0 +1,182 @@
+{
+  "purpose": "Numerical pricing metadata for three exact public sources. Future changes require manual review, never automatic repinning.",
+  "reviewedAt": "2026-12-25T09:08:44Z",
+  "schema": 1,
+  "sources": {
+    "cloudflare": {
+      "branch": "production",
+      "head": "6cdcdb14a92307223ac579c9ccf0f36e0513b801",
+      "legalFiles": {
+        ".gitattributes": [
+          "blob",
+          "100644",
+          "6645a57a2b707fc0c043d28529c642929ea7c7a2"
+        ],
+        "LICENSE": [
+          "blob",
+          "100644",
+          "4ea99c213c5c0c005ae4e80df8e52169d06896ec"
+        ],
+        "LICENSE-CODE": [
+          "blob",
+          "100644",
+          "5a1f5dc0751080169f0aecc870f448a8e1a40fb9"
+        ]
+      },
+      "licenseAndNoticeSHA256": {
+        "LICENSE": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
+        "LICENSE-CODE": "246b89de9b9621800e31db8422c53fdcb41b942a0cc1f7733dc6736fe49e6670",
+        "README.md": "72af7df8c677e936f1dbde38d3e8609d37e25696988f2079a8812cc0498f8f06"
+      },
+      "nonNumericContextSHA256": "8d9d5ac694da3f64eff0c4a9bd028a4c41dd3fb91d5a9b5aca3b4b15217b93f5",
+      "pinnedBlobs": {
+        "LICENSE": [
+          "4ea99c213c5c0c005ae4e80df8e52169d06896ec",
+          "100644"
+        ],
+        "LICENSE-CODE": [
+          "5a1f5dc0751080169f0aecc870f448a8e1a40fb9",
+          "100644"
+        ],
+        "README.md": [
+          "17dcf9197b01847c24cb7990ac33a17e2e6e1605",
+          "100644"
+        ]
+      },
+      "repo": "cloudflare/cloudflare-docs",
+      "reviewedInternalLinks": {},
+      "tree": "c804a3183ce3fa02007518535dff6b40eb907e59",
+      "url": "https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/workers-ai/platform/pricing.mdx"
+    },
+    "litellm": {
+      "branch": "main",
+      "head": "9fa7cacc6f08d143f7f68e496adf685b9e6a493d",
+      "legalFiles": {
+        "LICENSE": [
+          "blob",
+          "100644",
+          "2ffbfec19ad5a1fd2a489d1f4f7ce81a899eb77b"
+        ],
+        "litellm/enterprise/LICENSE.md": [
+          "blob",
+          "100644",
+          "c8607439adfe19df15cf78a04e5964237a89b9bc"
+        ]
+      },
+      "licenseAndNoticeSHA256": {
+        "LICENSE": "4a5f5d029fb0fa6410cc3d416093d1f41571f0911f04b518088a54ea335bab30",
+        "README.md": "2d67c505892ea9ed6724d983e9c527ca2eb9ba376bb0b4fafaa63b731c007007",
+        "litellm/enterprise/LICENSE.md": "a3160d1176cb556447255ca8652855486d681f8025550291828796a439e1b2f9"
+      },
+      "pinnedBlobs": {
+        "LICENSE": [
+          "2ffbfec19ad5a1fd2a489d1f4f7ce81a899eb77b",
+          "100644"
+        ],
+        "README.md": [
+          "3214392a290570dc821b7bc55d0e328e677b74f1",
+          "100644"
+        ],
+        "litellm/enterprise/LICENSE.md": [
+          "c8607439adfe19df15cf78a04e5964237a89b9bc",
+          "100644"
+        ]
+      },
+      "repo": "BerriAI/litellm",
+      "reviewedInternalLinks": {},
+      "tree": "412bfdf4bbb5955340bfb9920cc1394d874bac45",
+      "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+    },
+    "modelsdev": {
+      "branch": "dev",
+      "head": "d725998cca8cc05d35d4681e02c37ca1e0a224a3",
+      "legalFiles": {
+        "LICENSE": [
+          "blob",
+          "100644",
+          "9ef000844a07a1a97ff56b74e4cd9af12776a7a6"
+        ],
+        "packages/sdk/LICENSE": [
+          "blob",
+          "100644",
+          "9ef000844a07a1a97ff56b74e4cd9af12776a7a6"
+        ]
+      },
+      "licenseAndNoticeSHA256": {
+        "LICENSE": "dc2dc41c9fea2fd3c41c21c6f484844cab367800b88ff24781f980ad3a9d160a",
+        "README.md": "73742e26079a4ed1aa1e9d6d491c084db127f3cba03f9e41a8b1278a5d9f02b3"
+      },
+      "pinnedBlobs": {
+        ".github/workflows/deploy.yml": [
+          "ac32d48f2791c4ec89f3443ff408a1b205b6563e",
+          "100644"
+        ],
+        "LICENSE": [
+          "9ef000844a07a1a97ff56b74e4cd9af12776a7a6",
+          "100644"
+        ],
+        "README.md": [
+          "2f902579f05e5c28d7a770ab88c5874e3a6989d4",
+          "100644"
+        ],
+        "package.json": [
+          "4d32e1cbb1997ac138999415705181a1538d6965",
+          "100644"
+        ],
+        "packages/core/script/sync-models.ts": [
+          "8d9cfbaacf27ea33d0f50aec15b94325049fc598",
+          "100644"
+        ],
+        "packages/core/src/generate-v2.ts": [
+          "c7049ecfd0f268970efeeb64d4e0b8c9d8f2dbb6",
+          "100644"
+        ],
+        "packages/core/src/generate.ts": [
+          "a61cc9177e8a8f2989443d0095f41229435e9ba1",
+          "100755"
+        ],
+        "sst.config.ts": [
+          "62415e2f54d454678f672da17788f0a82bb426ba",
+          "100644"
+        ]
+      },
+      "repo": "anomalyco/models.dev",
+      "reviewedInternalLinks": {
+        "providers/xiaomi-token-plan-ams/models/mimo-v2.5-asr.toml": [
+          "476384858ae6c1141d8b1960fb01e00a0c68e4ff",
+          "providers/xiaomi-token-plan-cn/models/mimo-v2.5-asr.toml"
+        ],
+        "providers/xiaomi-token-plan-ams/models/mimo-v2.5-tts-voiceclone.toml": [
+          "28cc8625b1b773aa911f8d56a90ea72198283d90",
+          "providers/xiaomi-token-plan-cn/models/mimo-v2.5-tts-voiceclone.toml"
+        ],
+        "providers/xiaomi-token-plan-ams/models/mimo-v2.5-tts-voicedesign.toml": [
+          "f623cbd9b8424551229d49d26b849f9da62d2575",
+          "providers/xiaomi-token-plan-cn/models/mimo-v2.5-tts-voicedesign.toml"
+        ],
+        "providers/xiaomi-token-plan-ams/models/mimo-v2.5-tts.toml": [
+          "869a5343abb40d14bb8535756a1eba1b81742107",
+          "providers/xiaomi-token-plan-cn/models/mimo-v2.5-tts.toml"
+        ],
+        "providers/xiaomi-token-plan-sgp/models/mimo-v2.5-asr.toml": [
+          "476384858ae6c1141d8b1960fb01e00a0c68e4ff",
+          "providers/xiaomi-token-plan-cn/models/mimo-v2.5-asr.toml"
+        ],
+        "providers/xiaomi-token-plan-sgp/models/mimo-v2.5-tts-voiceclone.toml": [
+          "28cc8625b1b773aa911f8d56a90ea72198283d90",
+          "providers/xiaomi-token-plan-cn/models/mimo-v2.5-tts-voiceclone.toml"
+        ],
+        "providers/xiaomi-token-plan-sgp/models/mimo-v2.5-tts-voicedesign.toml": [
+          "f623cbd9b8424551229d49d26b849f9da62d2575",
+          "providers/xiaomi-token-plan-cn/models/mimo-v2.5-tts-voicedesign.toml"
+        ],
+        "providers/xiaomi-token-plan-sgp/models/mimo-v2.5-tts.toml": [
+          "869a5343abb40d14bb8535756a1eba1b81742107",
+          "providers/xiaomi-token-plan-cn/models/mimo-v2.5-tts.toml"
+        ]
+      },
+      "tree": "a964e8a5ff71e0da95a9a643aa41979ae5394f1f",
+      "url": "https://models.dev/api.json?type=all"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+name: Check public pricing sources
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 4 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: public-pricing-sources
+  cancel-in-progress: false
+jobs:
+  verify-source:
+    name: verify-source
+    if: github.repository == 'tigerthong1102/startupbot-token-price-data' && !github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate upstream scope, normalized prices, and local data partitions
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node -e "if(Number(process.versions.node.split('.')[0])<22)process.exit(1)"
+          python3 -m unittest discover -s operator -p 'test_*.py'
+          node --test tests/*.test.mjs
+          python3 operator/source_rights_gate.py capture --output private/source-rights-receipt.json
+          node scripts/build.mjs --bootstrap
+          python3 operator/source_rights_gate.py check --receipt private/source-rights-receipt.json --collector-state private/state.json --manifest site-manifest.json
+          node scripts/release-gates.mjs
+          python3 scripts/source-monitor-summary.py

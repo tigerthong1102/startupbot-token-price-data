@@ -1,0 +1,16 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {decimal,officialCF,collect,snapshot,DAY} from '../scripts/catalog.mjs';import {rss} from '../scripts/feed.mjs';import {endpoints,offerKey,shardOf} from '../ui/identity.mjs';import{ageReason,condition}from '../ui/rate-semantics.mjs';
+import {support}from '../scripts/support.mjs';import {createHash}from 'node:crypto';
+const cf=(a='0.25',b='1.5')=>'Workers AI bills in neurons\n## LLM model pricing\n| Model | Price in Tokens | Price in Neurons |\n|---|---|---|\n| @cf/sample/a | $'+a+' per M input tokens <br/> $0.09 per M cached input tokens <br/> $'+b+' per M output tokens | 120 neurons |\n| @cf/sample/b | $0.5 per M input tokens <br/> $1 per M output tokens | 100 |\n## Other data\n';
+const spec={id:'alpha',name:'Alpha',cost:{input:1,output:2},modalities:{input:['text'],output:['text']}};
+const inputs=(a,b)=>({modelsdev:JSON.stringify({example:{name:'Example',id:'example',models:{alpha:spec}},openai:{name:'OpenAI',id:'openai',models:{alpha:spec}}}),litellm:JSON.stringify({sample:{mode:'chat'},alpha:{litellm_provider:'openai',mode:'chat',input_cost_per_token:0.000001,output_cost_per_token:0.000002}}),cloudflare:cf(a,b)});
+const t=Date.parse('2026-12-25T09:00:00.000Z'),stamp=n=>new Date(t+n).toISOString();
+test('exact decimal conversion rejects unknown sentinels and nonfinite inputs',()=>{assert.equal(decimal(.000001,6),'1');assert.equal(decimal('0.000000011',6),'0.011');for(const x of [-1,-.01,NaN,Infinity,null,{},'03','-1','.5'])assert.equal(decimal(x),null);});
+test('provider and catalog rates, dynamic and token charge semantics stay distinct',()=>{
+ const d=collect(inputs(),t);const x=snapshot(d,null,stamp(0));assert.equal(x.meta.coverage.priced,2);const first=x.meta.offers.find(o=>o.route==='openai');assert.equal(first.reference.basis,'catalog-match');assert.equal(first.quote,undefined);assert.equal(x.events.length,0);
+ assert.equal(condition('openrouter','openrouter/fusion',null,t).type,'dynamic-route');
+ const s=support();assert.equal(s.desktopSelector.rows.length,35);assert.equal(s.desktopSelector.optionalRoutes.length,15);assert.equal(Object.keys(s.items).length,50);});
+test('a change is not published on first sight, and no duplicate RSS event on reconfirmation',()=>{
+ let x=snapshot(collect(inputs(),t),null,stamp(0));x=snapshot(collect(inputs('0.3','1.6'),t),x.state,stamp(DAY));assert.equal(x.events.length,0);assert(x.meta.offers.find(o=>o.id==='@cf/sample/a').pending);
+ x=snapshot(collect(inputs('0.3','1.6'),t),x.state,stamp(DAY*2));assert.equal(x.events.length,1);const id=x.events[0].eventId;
+ x=snapshot(collect(inputs('0.3','1.6'),t),x.state,stamp(DAY*3));assert.deepEqual(x.events.map(v=>v.eventId),[id]);assert.equal((rss(x.events,x.meta).match(/<item>/g)||[]).length,1);});
+test('freshness, identity and stable exact offer partitions',()=>{let x=snapshot(collect(inputs(),t),null,stamp(0));assert.equal(ageReason(x.meta,t+DAY*2-1),null);assert.equal(ageReason(x.meta,t+DAY*2),'missed-refresh');assert.equal(ageReason(x.meta,t+DAY*7),'past-retention');const a=offerKey('acme','lab/beta'),b=offerKey('lab','acme/beta');assert.notEqual(a,b);assert.equal(endpoints('acme','lab/beta').json,'/api/v1/token-prices/'+a+'.json');assert(Number.isSafeInteger(shardOf(a))&&shardOf(a)<128);});

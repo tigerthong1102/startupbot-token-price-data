@@ -1,0 +1,27 @@
+# StartupBot token price data
+
+A read-only monitor and reproducible data collector behind the [StartupBot AI Token Prices preview](https://startupbot.ai/en/token-prices/). It compares **USD per million uncached input and generated output text tokens** for a specific model on a specific route. It is not billing software and cannot make model calls.
+
+## What runs
+A public GitHub Actions job is configured for 04:37 UTC daily, with manual rechecks. Standard public Linux runners only: no external account tokens, AI calls, billing services, Cloudflare resources or artifact storage. Results contain source hashes and counts, not an account's usage. Schedules can be delayed or paused by GitHub.
+
+**The source monitor does not publish or deploy prices.** The website remains a dated snapshot until a separate protected, signed publication pipeline is verified. This repository deliberately has no production release credentials. The versioned API field names in locally generated examples describe the future publication contract, not a currently live stable global endpoint.
+
+## What the numbers mean
+Cloudflare Workers AI quotes are checked against its published price table. Other eligible route-model offers may carry clearly marked community reference rates or no comparable verified quote. Dynamic routing, per-request costs, account plans, input/output tiers, local inference and non-token modalities must not be mistaken for a flat token rate. Model names and access routes are distinct. Do not use these lists as an invoice or evidence of account entitlement.
+
+Source changes are allowed only inside three independently reviewed boundaries. Suspicious schema or price changes, abrupt coverage loss, changed source terms, or missing provenance produce a failed check, not a fabricated zero or a delisting RSS alert. For history-bearing runs a routine official price change must be seen on separate observations before being accepted. Initial checkouts cannot manufacture historical events.
+
+## Reproduce
+Use a recent Node.js 22+ and Python 3.11+. No additional package installs.
+
+```sh
+python3 -m unittest discover -s operator -p 'test_*.py'
+node --test tests/*.test.mjs
+python3 operator/source_rights_gate.py capture --output private/source-rights-receipt.json
+node scripts/build.mjs --bootstrap
+python3 operator/source_rights_gate.py check --receipt private/source-rights-receipt.json --collector-state private/state.json --manifest site-manifest.json
+node scripts/release-gates.mjs
+```
+
+The checkout stores raw inputs only in ignored working directories. Do not commit, redistribute or attach raw inputs. See [attribution and scope](ATTRIBUTION.md). Human-review changes to code, input set and source rights before production use.

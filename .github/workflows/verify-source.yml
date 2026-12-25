@@ -1,0 +1,26 @@
+name: Price code and public-data validation
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: public-price-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  verify-source:
+    name: verify-source
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Review code and normalized data without a publishing environment, AI keys or release authority
+        run: |
+          python3 operator/source_rights_gate.py capture --output private/source-rights-receipt.json
+          node scripts/build.mjs --bootstrap
+          python3 operator/source_rights_gate.py check --receipt private/source-rights-receipt.json --collector-state private/state.json --manifest site-manifest.json
+          node scripts/release-gates.mjs
+          node --test tests/*.test.mjs
+          python3 -m unittest discover -s operator -p 'test_*.py'
