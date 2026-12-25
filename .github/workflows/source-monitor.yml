@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '37 4 * * *'
+    - cron: '37 1,7,13,19 * * *'
+    - cron: '37 0,2-3,5-6,8-12,14-18,20-23 * * *'
 permissions:
   contents: read
 concurrency:
@@ -19,15 +21,30 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Validate upstream scope, normalized prices, and local data partitions
+      - name: Verify exact trusted job revision and Node runtime
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node -e "if(Number(process.versions.node.split('.')[0])<22)process.exit(1)"
-          python3 -m unittest discover -s operator -p 'test_*.py'
-          node --test tests/*.test.mjs
+      - name: Select daily/full verification or probe three public validators
+        id: probe
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: node scripts/hourly-probe.mjs
+      - name: Read reviewed GitHub metadata and directly licensed inputs (never a publisher)
+        if: steps.probe.outputs.full == 'true'
+        env:
+          STARTUPBOT_CI_METADATA_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
           install -d -m 0700 private
           python3 operator/source_rights_gate.py capture --output private/source-rights-receipt.json
+      - name: Validate normalized prices and local data partitions without metadata credentials
+        if: steps.probe.outputs.full == 'true'
+        run: |
+          set -eu
+          python3 -m unittest discover -s operator -p 'test_*.py'
+          node --test tests/*.test.mjs
           node scripts/build.mjs --bootstrap
           python3 operator/source_rights_gate.py check --receipt private/source-rights-receipt.json --collector-state private/state.json --manifest site-manifest.json
           node scripts/release-gates.mjs

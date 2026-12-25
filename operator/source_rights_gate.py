@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Fail-closed anonymous read-only gate for three exact, reviewed numeric sources.
+"""Fail-closed source-specific read-only gate for three exact, reviewed numeric sources.
 No signing keys, publication authority or automatic rights approval."""
-import argparse, datetime as dt, hashlib, json, pathlib, re, ssl, sys, urllib.error, urllib.request, urllib.parse
+import argparse, os, datetime as dt, hashlib, json, pathlib, re, ssl, sys, urllib.error, urllib.request, urllib.parse
 HERE=pathlib.Path(__file__).resolve().parent
 SOURCES={
  'modelsdev':{'repo':'anomalyco/models.dev','branch':'dev','spdx':'MIT','url':'https://models.dev/api.json?type=all','cap':28_000_000,'scope':'models/, providers/ and documented generated JSON API; numbers and identifiers only','pinned':['LICENSE','README.md','package.json','sst.config.ts','.github/workflows/deploy.yml','packages/core/src/generate.ts','packages/core/src/generate-v2.ts','packages/core/script/sync-models.ts']},
@@ -33,17 +33,40 @@ def parse(body):
  except (UnicodeError,ValueError,RecursionError):raise Hold('invalid UTF-8/JSON')
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self, req, fp, code, msg, headers, newurl):raise Hold('HTTP redirect not allowed')
-def http_fetch(url,cap,types):
+def allowed_metadata(url):
+ # An origin by itself is insufficient: exactly three repository identity operations per source.
+ for d in SOURCES.values():
+  base='https://api.github.com/repos/'+d['repo']
+  if url in (base,base+'/commits/'+d['branch']):return True
+  if re.fullmatch(re.escape(base)+r'/git/trees/[a-f0-9]{40}\?recursive=1',url):return True
+ return False
+def public_request(url,token=None):
  parsed=urllib.parse.urlsplit(url)
  need(parsed.scheme=='https' and parsed.hostname in {'api.github.com','raw.githubusercontent.com','models.dev'} and not parsed.username and not parsed.password and parsed.port is None and not parsed.fragment,'unexpected origin')
+ github=parsed.hostname=='api.github.com'
+ if github:need(allowed_metadata(url),'unapproved GitHub metadata path')
+ h={'User-Agent':'StartupBot public-data source-scope-review/1.0','Accept-Encoding':'identity','Accept':'application/vnd.github+json' if github else 'application/json, text/plain;q=0.9'}
+ if github:h['X-GitHub-Api-Version']='2022-11-28'
+ request=urllib.request.Request(url,headers=h,method='GET')
+ if github and token is not None:request.add_unredirected_header('Authorization','Bearer '+token)
+ return request
+def source_fetcher(env):
+ # Credentials come solely from a step-local, short-lived GitHub Actions read token. No CLI, PAT or retries/fallback.
+ token=env.pop('STARTUPBOT_CI_METADATA_TOKEN','')
+ if not token:return http_fetch
+ need(env.get('GITHUB_ACTIONS')=='true' and env.get('GITHUB_REPOSITORY')=='tigerthong1102/startupbot-token-price-data' and env.get('GITHUB_EVENT_NAME')in ('pull_request','workflow_dispatch','schedule')and env.get('GITHUB_JOB')in ('verify-source','prices')and re.fullmatch(r'[A-Za-z0-9_.~-]{16,4096}',token),'invalid CI metadata origin')
+ return lambda url,cap,types:http_fetch(url,cap,types,metadata_token=token)
+def http_fetch(url,cap,types,*,metadata_token=None):
+ request=public_request(url,metadata_token)
+ github=request.host=='api.github.com'
  opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect(),urllib.request.HTTPSHandler(context=ssl.create_default_context()))
- h={'User-Agent':'StartupBot public-data source-scope-review/1.0','Accept-Encoding':'identity','Accept':'application/vnd.github+json' if parsed.hostname=='api.github.com' else 'application/json, text/plain;q=0.9'}
- if parsed.hostname=='api.github.com':h['X-GitHub-Api-Version']='2022-11-28'
  try:
-  with opener.open(urllib.request.Request(url,headers=h,method='GET'),timeout=15) as r:return checked_response(r,url,cap,types)
+  with opener.open(request,timeout=15) as r:return checked_response(r,url,cap,types)
  except (urllib.error.URLError,TimeoutError,OSError) as e:
   code=getattr(e,'code',None)
-  raise Hold('anonymous source read unavailable'+(f' (HTTP {code})' if code else ''))
+  if github and code in (403,429) and getattr(e,'headers',None) is not None and e.headers.get('X-RateLimit-Remaining')=='0':raise Hold(f'public GitHub REST quota exhausted (HTTP {code}); wait for reset')
+  origin='GitHub repository metadata' if github else 'licensed public input'
+  raise Hold('upstream '+origin+' unavailable'+(f' (HTTP {code})' if type(code) is int and 400<=code<=599 else ''))
 def checked_response(r,url,cap,types):
  need(r.status==200 and r.geturl()==url,'unexpected response/redirect')
  need(r.headers.get_content_type() in types,'unexpected media type')
@@ -229,6 +252,22 @@ def verify_collector(state,receipt,manifest,statehash,policyhash,policy=None):
   need(state['receipts'][id].get('sha')==src['bodySHA256']==meta.get('sha256'),'collector source bytes differ: '+id)
   need(re.fullmatch('[0-9a-f]{64}',src['bodySHA256']) is not None,'invalid body fingerprint')
 
+def public_hold(reason):
+ # Only fixed categories, known source IDs and HTTP status are safe for public CI output.
+ # Never surface an upstream string, diagnostic URL, file path, token or response body.
+ text=str(reason);src='unspecified'
+ for id in SOURCES:
+  if text.startswith(id+': '):src=id;text=text[len(id)+2:];break
+ m=re.fullmatch(r'public GitHub REST quota exhausted \(HTTP (403|429)\); wait for reset',text)
+ if m:kind='GitHub metadata quota exhausted; wait for reset (HTTP '+m[1]+')'
+ else:
+  m=re.fullmatch(r'(?:anonymous|upstream) (GitHub repository metadata|licensed public input) unavailable(?: \(HTTP ([45][0-9]{2})\))?',text)
+  if m:kind=m[1]+' unavailable'+(' (HTTP '+m[2]+')' if m[2] else '')
+  elif text in {'new source rights header requires review','new source rights link requires review','new legal/rights metadata in catalog','Cloudflare nonnumeric context/disclaimer changed','non-reviewed conditions in Cloudflare table','reviewed legal bytes differ','reviewed legal inventory changed','reviewed source identity changed','applicable legal/policy files changed','pinned licensing or generator plumbing changed'}:kind='licensing, source scope or published terms need review'
+  elif text in {'HTTP redirect not allowed','unexpected media type','non-identity content encoding','unexpected response/redirect','invalid/oversize content length','oversize response','empty/incomplete response'}:kind='source HTTP response failed a validation rule'
+  elif text in {'complete Git tree unavailable','invalid Git tree entry','unexpected catalog root','provider structure drift','collector mutable URL differs from reviewed Git commit blob'}:kind='source identity, schema or exact Git content did not match'
+  else:kind='source receipt or reviewed policy did not validate'
+ return 'SOURCE RIGHTS HOLD ['+src+']: '+kind+'; no prices published.'
 def run():
  p=argparse.ArgumentParser(description=__doc__)
  cmd=p.add_subparsers(dest='command',required=True);cap=cmd.add_parser('capture');cap.add_argument('--output',default='-')
@@ -238,7 +277,7 @@ def run():
  try:
   policyraw=read_bounded(HERE/'policy.lock.json',512_000);policy=parse(policyraw);result['policySHA256']=sha(policyraw)
   if a.command=='capture':
-   result['sources']=evaluate(policy);result['checkedAt']=utc();result['decision']='PASS';result['boundToCollector']=False
+   result['sources']=evaluate(policy,fetch=source_fetcher(os.environ));result['checkedAt']=utc();result['decision']='PASS';result['boundToCollector']=False
   else:
    receiptbytes=read_bounded(a.receipt,512_000);receipt=parse(receiptbytes);statebytes=read_bounded(a.collector_state,20_000_000);manifestbytes=read_bounded(a.manifest,350_000)
    verify_collector(parse(statebytes),receipt,parse(manifestbytes),sha(statebytes),result['policySHA256'],policy)
@@ -251,5 +290,6 @@ def run():
   need(not dst.is_symlink(),'refuse symlink output');tmp=dst.with_name(dst.name+'.writing');need(not tmp.exists(),'stale receipt write lock')
   with tmp.open('x',encoding='utf-8') as f:f.write(encoded)
   tmp.replace(dst)
+ if result['decision']!='PASS':print(public_hold(result.get('reason','')),file=sys.stderr)
  sys.exit(0 if result['decision']=='PASS' else 3)
 if __name__=='__main__':run()
