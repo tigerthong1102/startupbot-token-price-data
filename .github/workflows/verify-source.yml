@@ -16,10 +16,16 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Review code and normalized data without a publishing environment, AI keys or release authority
+      - name: Read reviewed GitHub metadata and directly licensed inputs (never a publisher)
+        env:
+          STARTUPBOT_CI_METADATA_TOKEN: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.token || '' }}
         run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           install -d -m 0700 private
           python3 operator/source_rights_gate.py capture --output private/source-rights-receipt.json
+      - name: Validate normalized data without metadata credentials or write authority
+        run: |
           node scripts/build.mjs --bootstrap
           python3 operator/source_rights_gate.py check --receipt private/source-rights-receipt.json --collector-state private/state.json --manifest site-manifest.json
           node scripts/release-gates.mjs

@@ -113,3 +113,30 @@ class PublicLogTest(unittest.TestCase):
   self.assertIn('HTTP 403',g.public_hold('litellm: anonymous GitHub repository metadata unavailable (HTTP 403)'))
   self.assertIn('wait for reset',g.public_hold('cloudflare: public GitHub REST quota exhausted (HTTP 429); wait for reset'))
   self.assertIn('licensing',g.public_hold('cloudflare: new source rights header requires review'))
+
+class MetadataScopeTest(unittest.TestCase):
+ def test_only_nine_named_metadata_routes_may_attach_an_ephemeral_fixture(self):
+  value='synthetic-marker-for-unit-verification';n=0
+  for d in g.SOURCES.values():
+   b='https://api.github.com/repos/'+d['repo']
+   for url in (b,b+'/commits/'+d['branch'],b+'/git/trees/'+'b'*40+'?recursive=1'):
+    req=g.public_request(url,value);self.assertEqual(req.get_method(),'GET');self.assertEqual(req.get_header('Authorization'),'Bearer '+value);self.assertNotIn('Authorization',req.headers);n+=1
+   for url in (d['url'],g.rawurl(d,'b'*40,'README.md')):
+    self.assertIsNone(g.public_request(url,value).get_header('Authorization'))
+   for tail in ('/contents/README.md','/commits/other','/issues?state=all','/git/trees/'+('b'*40)+'?recursive=2'):
+    with self.assertRaises(g.Hold):g.public_request(b+tail,value)
+  for url in ('https://api.github.com/user','https://example.invalid','https://api.github.com:443/repos/anomalyco/models.dev','https://name@api.github.com/repos/anomalyco/models.dev'):
+   with self.assertRaises((g.Hold,ValueError)):g.public_request(url,value)
+  self.assertEqual(n,9)
+ def test_redirect_is_blocked_and_reader_never_exposes_or_chases_auth(self):
+  req=g.public_request('https://api.github.com/repos/anomalyco/models.dev','unit-test-read-only-value')
+  for status in (301,302,303,307,308):
+   with self.assertRaises(g.Hold):g.NoRedirect().redirect_request(req,None,status,'moved',{},'https://example.invalid')
+  self.assertFalse(g.allowed_metadata('https://raw.githubusercontent.com/foo'))
+  self.assertIs(g.source_fetcher({'GH_TOKEN':'ignored-test-marker'}),g.http_fetch)
+  for fields in ({},{'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':'other'}):
+   e=dict(fields,STARTUPBOT_CI_METADATA_TOKEN='only-a-test-marker')
+   with self.assertRaises(g.Hold)as caught:g.source_fetcher(e)
+   self.assertNotIn('only-a-test-marker',str(caught.exception));self.assertNotIn('STARTUPBOT_CI_METADATA_TOKEN',e)
+  e={'STARTUPBOT_CI_METADATA_TOKEN':'short-lived-test-value','GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':'tigerthong1102/startupbot-token-price-data','GITHUB_JOB':'verify-source','GITHUB_EVENT_NAME':'schedule'}
+  self.assertTrue(callable(g.source_fetcher(e)));self.assertNotIn('STARTUPBOT_CI_METADATA_TOKEN',e)
