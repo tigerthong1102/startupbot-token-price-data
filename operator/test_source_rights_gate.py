@@ -104,3 +104,12 @@ class TestGuard(unittest.TestCase):
   with self.assertRaises(g.Hold):g.verify_collector(s,stale,m,statehash,policyhash)
   with self.assertRaises(g.Hold):g.verify_collector(s,r,m,statehash,'e'*64)
 if __name__=='__main__':unittest.main(verbosity=2)
+
+class PublicLogTest(unittest.TestCase):
+ def test_public_hold_has_no_raw_or_untrusted_content(self):
+  for bad in ['http://example.invalid/secret', 'external\nlog', '/private/unknown', 'user:other datum']:
+   safe=g.public_hold('modelsdev: '+bad)
+   self.assertIn('[modelsdev]',safe); self.assertNotIn(bad,safe)
+  self.assertIn('HTTP 403',g.public_hold('litellm: anonymous GitHub repository metadata unavailable (HTTP 403)'))
+  self.assertIn('wait for reset',g.public_hold('cloudflare: public GitHub REST quota exhausted (HTTP 429); wait for reset'))
+  self.assertIn('licensing',g.public_hold('cloudflare: new source rights header requires review'))

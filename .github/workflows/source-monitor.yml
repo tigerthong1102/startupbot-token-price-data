@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '37 4 * * *'
-    - cron: '37 0-3,5-23 * * *'
+    - cron: '37 1,7,13,19 * * *'
+    - cron: '37 0,2-3,5-6,8-12,14-18,20-23 * * *'
 permissions:
   contents: read
 concurrency:
@@ -20,7 +21,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Probe three exact public source validators without catalog downloads
+      - name: Verify exact trusted job revision and Node runtime
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node -e "if(Number(process.versions.node.split('.')[0])<22)process.exit(1)"
+      - name: Select daily/full verification or probe three public validators
         id: probe
         env:
           SCHEDULE: ${{ github.event.schedule }}
@@ -29,8 +35,6 @@ jobs:
         if: steps.probe.outputs.full == 'true'
         run: |
           set -eu
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          node -e "if(Number(process.versions.node.split('.')[0])<22)process.exit(1)"
           python3 -m unittest discover -s operator -p 'test_*.py'
           node --test tests/*.test.mjs
           install -d -m 0700 private

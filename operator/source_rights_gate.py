@@ -43,7 +43,9 @@ def http_fetch(url,cap,types):
   with opener.open(urllib.request.Request(url,headers=h,method='GET'),timeout=15) as r:return checked_response(r,url,cap,types)
  except (urllib.error.URLError,TimeoutError,OSError) as e:
   code=getattr(e,'code',None)
-  raise Hold('anonymous source read unavailable'+(f' (HTTP {code})' if code else ''))
+  if parsed.hostname=='api.github.com' and code in (403,429) and getattr(e,'headers',{}) is not None and e.headers.get('X-RateLimit-Remaining')=='0':raise Hold(f'public GitHub REST quota exhausted (HTTP {code}); wait for reset')
+  origin='GitHub repository metadata' if parsed.hostname=='api.github.com' else 'licensed public input'
+  raise Hold('anonymous '+origin+' unavailable'+(f' (HTTP {code})' if type(code) is int and 400<=code<=599 else ''))
 def checked_response(r,url,cap,types):
  need(r.status==200 and r.geturl()==url,'unexpected response/redirect')
  need(r.headers.get_content_type() in types,'unexpected media type')
@@ -229,6 +231,22 @@ def verify_collector(state,receipt,manifest,statehash,policyhash,policy=None):
   need(state['receipts'][id].get('sha')==src['bodySHA256']==meta.get('sha256'),'collector source bytes differ: '+id)
   need(re.fullmatch('[0-9a-f]{64}',src['bodySHA256']) is not None,'invalid body fingerprint')
 
+def public_hold(reason):
+ # Only fixed categories, known source IDs and HTTP status are safe for public CI output.
+ # Never surface an upstream string, diagnostic URL, file path, token or response body.
+ text=str(reason);src='unspecified'
+ for id in SOURCES:
+  if text.startswith(id+': '):src=id;text=text[len(id)+2:];break
+ m=re.fullmatch(r'public GitHub REST quota exhausted \(HTTP (403|429)\); wait for reset',text)
+ if m:kind='anonymous GitHub quota exhausted; wait for reset (HTTP '+m[1]+')'
+ else:
+  m=re.fullmatch(r'anonymous (GitHub repository metadata|licensed public input) unavailable(?: \(HTTP ([45][0-9]{2})\))?',text)
+  if m:kind=m[1]+' unavailable'+(' (HTTP '+m[2]+')' if m[2] else '')
+  elif text in {'new source rights header requires review','new source rights link requires review','new legal/rights metadata in catalog','Cloudflare nonnumeric context/disclaimer changed','non-reviewed conditions in Cloudflare table','reviewed legal bytes differ','reviewed legal inventory changed','reviewed source identity changed','applicable legal/policy files changed','pinned licensing or generator plumbing changed'}:kind='licensing, source scope or published terms need review'
+  elif text in {'HTTP redirect not allowed','unexpected media type','non-identity content encoding','unexpected response/redirect','invalid/oversize content length','oversize response','empty/incomplete response'}:kind='source HTTP response failed a validation rule'
+  elif text in {'complete Git tree unavailable','invalid Git tree entry','unexpected catalog root','provider structure drift','collector mutable URL differs from reviewed Git commit blob'}:kind='source identity, schema or exact Git content did not match'
+  else:kind='source receipt or reviewed policy did not validate'
+ return 'SOURCE RIGHTS HOLD ['+src+']: '+kind+'; no prices published.'
 def run():
  p=argparse.ArgumentParser(description=__doc__)
  cmd=p.add_subparsers(dest='command',required=True);cap=cmd.add_parser('capture');cap.add_argument('--output',default='-')
@@ -251,5 +269,6 @@ def run():
   need(not dst.is_symlink(),'refuse symlink output');tmp=dst.with_name(dst.name+'.writing');need(not tmp.exists(),'stale receipt write lock')
   with tmp.open('x',encoding='utf-8') as f:f.write(encoded)
   tmp.replace(dst)
+ if result['decision']!='PASS':print(public_hold(result.get('reason','')),file=sys.stderr)
  sys.exit(0 if result['decision']=='PASS' else 3)
 if __name__=='__main__':run()

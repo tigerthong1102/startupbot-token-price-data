@@ -11,9 +11,22 @@ export async function probe(fetcher=fetch,hints=baseline){
   }finally{await res.body?.cancel();}
  }return{schema:'startupbot.source-probe/v1',observedAt:new Date().toISOString(),checked:rows.length,changed:rows.some(r=>!r.unchanged),rows};
 }
-export function fullReadDue(rep,event,schedule,hour){if(event==='workflow_dispatch'||schedule==='37 4 * * *')return true;if(!rep.changed)return false;
- // A dated pilot has no writable trusted head to remember a newly seen upstream version; bound rescans.
- return [1,7,13,19].includes(hour);}
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const r=await probe(),event=process.env.GITHUB_EVENT_NAME||'workflow_dispatch',schedule=process.env.SCHEDULE||'',hour=new Date().getUTCHours(),full=fullReadDue(r,event,schedule,hour);
+export const schedules=Object.freeze({daily:'37 4 * * *',windows:'37 1,7,13,19 * * *',probe:'37 0,2-3,5-6,8-12,14-18,20-23 * * *'});
+// Read the trigger's scheduled identity, not its delayed wall-clock execution time.
+export function mode(event,schedule){
+ if(event==='workflow_dispatch'&&!schedule)return 'full';
+ if(event!=='schedule')return 'skip';
+ if(schedule===schedules.daily)return 'full';
+ if(schedule===schedules.windows)return 'conditional';
+ if(schedule===schedules.probe)return 'probe';
+ return 'skip';
+}
+export function fullReadDue(rep,event,schedule){const m=mode(event,schedule);return m==='full'||(m==='conditional'&&rep?.changed===true);}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const event=process.env.GITHUB_EVENT_NAME||'workflow_dispatch',schedule=process.env.SCHEDULE||'',m=mode(event,schedule);
+ if(m==='skip')throw Error('Unrecognized schedule; no upstream requests');
+ const r=m==='full'?null:await probe(),full=fullReadDue(r,event,schedule);
  if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'full='+String(full)+'\n');
- const publicMsg='### Hourly source metadata signal\n\nThree public HTTP validators as of '+r.observedAt+'. '+(r.changed?'At least one differs from the saved public baseline.':'All matched the saved public baseline.')+' This is **not** a verified change to a price. '+(full?'A full source-rights and price check follows.':'No full catalog downloads in this probe.')+'\n';if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,publicMsg);console.log(JSON.stringify({...r,fullRead:full,publication:false}));}
+ const message=r?'Three public HTTP validators as of '+r.observedAt+'. '+(r.changed?'At least one differs from the reviewed baseline.':'All matched the reviewed baseline.')+' This is not a verified price change.':'Daily or manually requested full source-rights and data verification (does not depend on HEAD availability).';
+ const summary='### Public source check\n\n'+message+' '+(full?'A full rights/data check follows.':'No catalog downloads.')+'\n';if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary);
+ console.log(JSON.stringify({probe:r,fullRead:full,publication:false}));}
