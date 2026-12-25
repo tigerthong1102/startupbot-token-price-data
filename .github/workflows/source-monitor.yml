@@ -26,6 +26,7 @@ jobs:
           node -e "if(Number(process.versions.node.split('.')[0])<22)process.exit(1)"
           python3 -m unittest discover -s operator -p 'test_*.py'
           node --test tests/*.test.mjs
+          install -d -m 0700 private
           python3 operator/source_rights_gate.py capture --output private/source-rights-receipt.json
           node scripts/build.mjs --bootstrap
           python3 operator/source_rights_gate.py check --receipt private/source-rights-receipt.json --collector-state private/state.json --manifest site-manifest.json

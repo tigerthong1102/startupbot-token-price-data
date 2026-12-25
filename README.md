@@ -18,6 +18,7 @@ Use a recent Node.js 22+ and Python 3.11+. No additional package installs.
 ```sh
 python3 -m unittest discover -s operator -p 'test_*.py'
 node --test tests/*.test.mjs
+install -d -m 0700 private
 python3 operator/source_rights_gate.py capture --output private/source-rights-receipt.json
 node scripts/build.mjs --bootstrap
 python3 operator/source_rights_gate.py check --receipt private/source-rights-receipt.json --collector-state private/state.json --manifest site-manifest.json
