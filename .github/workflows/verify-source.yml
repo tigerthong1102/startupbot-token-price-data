@@ -18,6 +18,7 @@ jobs:
           persist-credentials: false
       - name: Review code and normalized data without a publishing environment, AI keys or release authority
         run: |
+          install -d -m 0700 private
           python3 operator/source_rights_gate.py capture --output private/source-rights-receipt.json
           node scripts/build.mjs --bootstrap
           python3 operator/source_rights_gate.py check --receipt private/source-rights-receipt.json --collector-state private/state.json --manifest site-manifest.json
