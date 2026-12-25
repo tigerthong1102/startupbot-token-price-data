@@ -3,7 +3,9 @@
 A read-only monitor and reproducible data collector behind the [StartupBot AI Token Prices preview](https://startupbot.ai/en/token-prices/). It compares **USD per million uncached input and generated output text tokens** for a specific model on a specific route. It is not billing software and cannot make model calls.
 
 ## What runs
-A public GitHub Actions job is configured for 04:37 UTC daily, with manual rechecks. Standard public Linux runners only: no external account tokens, AI calls, billing services, Cloudflare resources or artifact storage. Results contain source hashes and counts, not an account's usage. Schedules can be delayed or paused by GitHub.
+A lightweight HTTP HEAD probe is configured at minute 37 each hour for three exact public inputs. The full rights/data check runs at 04:37 UTC daily, on manual verification, and after a possible upstream revision at most four additional windows per day (01, 07, 13 and 19 UTC). Conditional validation uses no response body on an unchanged source and no authenticated GitHub REST requests. A full rights check uses nine anonymous GitHub REST reads plus directly licensed source files.
+
+A changed validator is not a price change; a delayed check does not refresh an accepted price. The pilot has no trusted price writer yet, so the saved comparison baseline changes only through reviewed source changes. Once a verified production checkpoint exists, it can supply fresh validators without relaxing the rights gate. Standard public Linux runners only: no external account tokens, AI calls, billing services, Cloudflare resources or artifact storage. Results contain source hashes and counts, not an account's usage. Schedules can be delayed or paused by GitHub.
 
 **The source monitor does not publish or deploy prices.** The website remains a dated snapshot until a separate protected, signed publication pipeline is verified. This repository deliberately has no production release credentials. The versioned API field names in locally generated examples describe the future publication contract, not a currently live stable global endpoint.
 

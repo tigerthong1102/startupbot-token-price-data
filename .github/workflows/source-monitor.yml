@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '37 4 * * *'
+    - cron: '37 0-3,5-23 * * *'
 permissions:
   contents: read
 concurrency:
@@ -19,7 +20,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Probe three exact public source validators without catalog downloads
+        id: probe
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: node scripts/hourly-probe.mjs
       - name: Validate upstream scope, normalized prices, and local data partitions
+        if: steps.probe.outputs.full == 'true'
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"

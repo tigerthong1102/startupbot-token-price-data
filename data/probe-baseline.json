@@ -1,0 +1,19 @@
+{
+  "observedAt": "2026-12-25T09:56:13.174Z",
+  "purpose": "HTTP validators only. Comparing headers never verifies a price or grants source rights.",
+  "schema": "startupbot.conditional-probe-baseline/v1",
+  "sources": {
+    "cloudflare": {
+      "etag": "W/\"3e05305a6c654aab1c04b863f264eed9b5cf298820d2506977fe4f67146daab2\"",
+      "sha": "59f3e903a1ddb4cb8a02d8fc99f10d241e6670ae55cf0c6434db89e6ad36aafd"
+    },
+    "litellm": {
+      "etag": "W/\"dea70a0af694fe93117e1b9ae2a7f1e9b44f5b350fad20caec00ff1e86554d60\"",
+      "sha": "e6aa6dd439106dd31cc2fe4d4dcec97c0937f0bbf0b4e3774a1798634620ebaa"
+    },
+    "modelsdev": {
+      "etag": "W/\"604d027ccb4dacc0bad58a0d4acecbbe\"",
+      "sha": "604d027ccb4dacc0bad58a0d4acecbbe09993033c057f860edf8b596f2cbf66b"
+    }
+  }
+}
